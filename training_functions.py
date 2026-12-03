@@ -354,9 +354,7 @@ def trainer(
                 scheduler.step()
 
             if hyp_scheduler:
-                if l_cfg.type == "rw_alpha_decay":
-                    l_cfg.alpha = hyp_scheduler.step(valid_nll if valid_nll is not None else float("inf"))
-                elif l_cfg.type in ["rw", "rw_linear", "rw_tanh"]:
+                if l_cfg.type in ["rw"]:
                     l_cfg.eps  = hyp_scheduler.step(valid_nll if valid_nll is not None else float("inf"))
 
             if es_cfg.save_period == True and epoch % es_cfg.save_freq == 0:
@@ -374,27 +372,14 @@ def trainer(
                 "valid_rmse": valid_rmse,
                 "valid_mse": valid_mse,
                 "lr": lr,
-                "alpha": l_cfg.alpha if l_cfg.type in ["rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "epsilon": l_cfg.eps if l_cfg.type in ["rw", "rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "mean_var": mean_var.item() if l_cfg.type in ["rw", "rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "min_var": min_var.item() if l_cfg.type in ["rw", "rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "max_var": max_var.item() if l_cfg.type in ["rw", "rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "eps_adj": extra[0].item() if l_cfg.type in ["rw", "rw_linear", "rw_tanh", "rw_alpha_decay"] else None,
-                "gate": extra[1].item() if l_cfg.type in ["rw_linear", "rw_tanh", "rw_alpha_decay"] else None
+                "epsilon": l_cfg.eps if l_cfg.type in ["rw"] else None,
+                # "mean_var": mean_var.item() if l_cfg.type in ["rw"] else None,
+                # "min_var": min_var.item() if l_cfg.type in ["rw"] else None,
+                # "max_var": max_var.item() if l_cfg.type in ["rw"] else None,
+                # "eps_adj": extra[0].item() if l_cfg.type in ["rw"] else None,
             })
 
             print(f"Epoch {epoch:5d} | Train {train_loss_epoch:.4f} | Valid {valid_nll}")
-
-            if l_cfg.type in ["rw_linear", "rw_tanh", "rw_alpha_decay"]:
-                print(
-                    f"Max Var: {max_var.item():8.4f} | "
-                    f"Min Var: {min_var.item():8.4f} | "
-                    f"Mean Var: {mean_var.item():8.4f}, "
-                    f"Epsilon: {l_cfg.eps:.6f}, "
-                    f"Alpha: {l_cfg.alpha:.4f}, "
-                    f"Epsilon Adj: {extra[0].item():.6f}, "
-                    f"Gate: {extra[1].item():.4f}"
-                )
 
         # ===== restore best =====
         if stopper and stopper.best_state is not None:

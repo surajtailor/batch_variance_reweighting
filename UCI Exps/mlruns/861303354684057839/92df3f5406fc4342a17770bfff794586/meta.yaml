@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/Suraj/Documents/01_git_repositories/01_phd_projects/batch_variance_reweighting/UCI_exps/mlruns/861303354684057839/92df3f5406fc4342a17770bfff794586/artifacts
+end_time: 1795816900359
+entry_point_name: ''
+experiment_id: '861303354684057839'
+lifecycle_stage: active
+run_id: 92df3f5406fc4342a17770bfff794586
+run_name: carbon_fold0_var_rw_eps_1e2
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1795816692430
+status: 4
+tags: []
+user_id: Suraj
