@@ -17,19 +17,24 @@ act = "relu"
 init = "kaiming"
 folder = "results"
 
-exp_names = ["var_rw_eps_1e1", "var_rw_eps_1e2", "var_rw_eps_1e3", "var_rw_eps_1e4", "baseline", "beta_0.25", "beta_0.5", "beta_0.75", "beta_1"]
-exp_names = ["baseline", "beta_0.25", "beta_0.5", "beta_0.75", "beta_1", "var_rw_eps_1e2"]
+exp_names = ["var_rw_eps_1e1", "var_rw_eps_5e2", "var_rw_eps_1e2", "var_rw_eps_5e3", "var_rw_eps_1e3", "var_rw_eps_5e4", "var_rw_eps_1e4", "var_rw_eps_5e5", "var_rw_eps_1e5", "beta_1", "beta_0.75", "beta_0.5", "beta_0.25", "baseline"]
 
+# Legend labels for each method (used by plot_curve)
 titles = {
-    "var_rw_eps_1e1":              r"Our method (RW Eps 1e-1)",
-    "baseline":                   r"Baseline",
-    "beta_0.25":                   r"$\beta = 0.25$",
-    "beta_0.5":                    r"$\beta = 0.5$",
-    "beta_0.75":                   r"$\beta = 0.75$",
-    "beta_1":                     r"$\beta = 1.0$",
-    "var_rw_eps_1e2":             r"Our method ($\epsilon = 1\times10^{-2}$)",
-    "var_rw_eps_1e3":             r"Our method ($\epsilon = 1\times10^{-3}$)",
-    "var_rw_eps_1e4":             r"Our method (RW Eps 1e-4)"
+    "var_rw_eps_1e1": r"Ours ($\epsilon = 1\times10^{-1}$)",
+    "var_rw_eps_5e2": r"Ours ($\epsilon = 5\times10^{-2}$)",
+    "var_rw_eps_1e2": r"Ours ($\epsilon = 1\times10^{-2}$)",
+    "var_rw_eps_5e3": r"Ours ($\epsilon = 5\times10^{-3}$)",
+    "var_rw_eps_1e3": r"Ours ($\epsilon = 1\times10^{-3}$)",
+    "var_rw_eps_5e4": r"Ours ($\epsilon = 5\times10^{-4}$)",
+    "var_rw_eps_1e4": r"Ours ($\epsilon = 1\times10^{-4}$)",
+    "var_rw_eps_5e5": r"Ours ($\epsilon = 5\times10^{-5}$)",
+    "var_rw_eps_1e5": r"Ours ($\epsilon = 1\times10^{-5}$)",
+    "beta_1":    r"$\beta = 1.0$",
+    "beta_0.75": r"$\beta = 0.75$",
+    "beta_0.5":  r"$\beta = 0.5$",
+    "beta_0.25": r"$\beta = 0.25$",
+    "baseline":  r"$\mathrm{Baseline}$",
 }
 
 colors = plt.cm.tab10(np.linspace(0, 1.0, len(exp_names)))
@@ -87,9 +92,9 @@ for s in seed_list:
     x_test_std = (x_test - x_mean) / x_std
 
     for exp_name in exp_names:
-        model_path = f"{folder}/hetero_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}"
-        best_path = f"{folder}/hetero_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}_best.csv"
-        metrics_path = f"{folder}/hetero_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}_metrics.csv"
+        model_path = f"{folder}/synthetic_IV_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}"
+        best_path = f"{folder}/synthetic_IV_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}_best.csv"
+        metrics_path = f"{folder}/synthetic_IV_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}_metrics.csv"
         # ----- model eval -----
         try:
             model = torch.load(model_path, map_location=device)
@@ -149,8 +154,8 @@ for exp_name in exp_names:
     })
 
 df = pd.DataFrame(rows)
-df.to_csv(fr"hetero_hid_{hid}_layer_{layer}_act_{act}_sweep_summary.csv", index=False)
-print(f"\nSaved: hetero_hid_{hid}_layer_{layer}_act_{act}_sweep_summary.csv")
+df.to_csv(fr"synthetic_IV__hid_{hid}_layer_{layer}_act_{act}_sweep_summary.csv", index=False)
+print(f"\nSaved: synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_sweep_summary.csv")
 print(df.to_string(index=False))
 
 # ===== CSV best =====
@@ -170,8 +175,8 @@ for exp_name in exp_names:
     })
 
 df = pd.DataFrame(rows)
-df.to_csv(fr"hetero_hid_{hid}_layer_{layer}_act_{act}_best_sweep_summary.csv", index=False)
-print(f"\nSaved: hetero_hid_{hid}_layer_{layer}_act_{act}_best_sweep_summary.csv")
+df.to_csv(fr"synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_best_sweep_summary.csv", index=False)
+print(f"\nSaved: synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_best_sweep_summary.csv")
 print(df.to_string(index=False))
 
 def plot_curve(metric, ylabel, filename, log_scale=False, start=0, end=None, plot_every=10):
@@ -211,7 +216,104 @@ def plot_curve(metric, ylabel, filename, log_scale=False, start=0, end=None, plo
     print(f"Saved: {filename}")
     plt.close(fig)
 
-plot_curve("nll", "Valid NLL",       f"hetero_hid_{hid}_layer_{layer}_act_{act}_valid_nll.pdf",       plot_every=50, start=500, end = epochs)
-plot_curve("nll", "Valid NLL (log)", f"hetero_hid_{hid}_layer_{layer}_act_{act}_valid_nll_log.pdf",    log_scale=True, plot_every=50, start = 500, end = epochs)
-plot_curve("nll", "Valid NLL",       f"hetero_hid_{hid}_layer_{layer}_act_{act}_valid_nll_trunc.pdf",  start=500, end=epochs, plot_every=50)
-plot_curve( "rmse", "Valid RMSE",       f"hetero_hid_{hid}_layer_{layer}_act_{act}_valid_rmse.pdf",        plot_every=50, start = 500, end = epochs)
+plot_curve("nll", "Valid NLL",       f"synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_valid_nll.pdf",       plot_every=50, start=500, end = epochs)
+plot_curve("nll", "Valid NLL (log)", f"synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_valid_nll_log.pdf",    log_scale=True, plot_every=50, start = 500, end = epochs)
+plot_curve("nll", "Valid NLL",       f"synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_valid_nll_trunc.pdf",  start=500, end=epochs, plot_every=50)
+plot_curve( "rmse", "Valid RMSE",       f"synthetic_IV_hid_{hid}_layer_{layer}_act_{act}_valid_rmse.pdf",        plot_every=50, start = 500, end = epochs)
+
+
+# ===== FINAL FITS: every model (all methods x all seeds) =====
+# Loads every saved model in `folder`, plots data + predicted mean +/- 2 std in original units,
+# and saves one PDF per model plus a CSV of test RMSE / NLL to figures/synthetic_IV/.
+import os
+
+fig_dir = os.path.join("figures", "synthetic_IV")
+os.makedirs(fig_dir, exist_ok=True)
+
+# Plotting parameters
+title_fontsize = 12
+axis_fontsize = 14
+legend_fontsize = 10
+other_linewidth = 1
+linewidth = 1.25
+scatter_size = 0.75
+
+def method_title(name):
+    if name == "baseline":
+        return r"$\mathrm{Baseline}$"
+    if name.startswith("beta_"):
+        return rf"$\beta = {name.split('_')[1]}$"
+    if name.startswith("var_rw_eps_"):
+        code = name.split("_")[-1]                          # e.g. "5e3" -> 5 x 10^-3
+        return rf"Our method ($\epsilon = {code[0]}\times10^{{-{code[2:]}}}$)"
+    return name
+
+fit_rows = []
+for s in seed_list:
+    # Regenerate this seed's data in exactly the same random order as in training
+    # (train, then valid, then test), so the whitening statistics match the model.
+    torch.manual_seed(s)
+    x_train = torch.linspace(0, 15, 5000)
+    x_valid = torch.linspace(0, 15, 1000)
+    y_train = base_function(x_train) + aleatoric_noise_function(x_train, noise_std)
+    y_valid = base_function(x_valid) + aleatoric_noise_function(x_valid, noise_std)
+    y_test = base_function(x_test.squeeze()) + aleatoric_noise_function(x_test.squeeze(), noise_std)
+
+    x_mean = x_train.mean(dim=0, keepdim=True)
+    x_std = x_train.std(dim=0, keepdim=True) + 1e-6
+    y_mean = y_train.mean(dim=0, keepdim=True)
+    y_std = y_train.std(dim=0, keepdim=True) + 1e-6
+    x_test_std = (x_test - x_mean) / x_std
+
+    for exp_name in exp_names:
+        model_path = f"{folder}/synthetic_IV_{exp_name}_hid_{hid}_layer_{layer}_act_{act}_init_{init}_{s}"
+        if not os.path.exists(model_path):
+            print(f"  MISSING model: {model_path}")
+            continue
+        model = torch.load(model_path, map_location=device, weights_only=False)
+        model.eval()
+
+        with torch.no_grad():
+            if whitened:
+                mu, var = model(x_test_std)
+                mu = mu * y_std + y_mean
+                var = var * (y_std ** 2)
+            else:
+                mu, var = model(x_test)
+        std = torch.sqrt(var)
+
+        rmse = loss_rmse(mu, y_test)[1].item()
+        nll = loss_nll(mu, var, y_test).item()
+        fit_rows.append({"experiment": exp_name, "seed": s, "rmse": rmse, "nll": nll})
+
+        x_np = x_test.detach().cpu().numpy().squeeze()
+        y_np = y_test.detach().cpu().numpy().squeeze()
+        mu_np = mu.detach().cpu().numpy().squeeze()
+        std_np = std.detach().cpu().numpy().squeeze()
+
+        fig, ax = plt.subplots()
+        ax.scatter(x_np, y_np, s=scatter_size, alpha=0.3, color="tab:blue", label="Data")
+        ax.plot(x_np, mu_np, color="tab:red", linewidth=other_linewidth, label="Predicted Mean")
+        ax.fill_between(x_np, mu_np - 2 * std_np, mu_np + 2 * std_np,
+                        color="tab:red", alpha=0.2, label="Predicted Uncertainty")
+        ax.set_xlabel(r"$x$", fontsize=axis_fontsize)
+        ax.set_ylabel(r"$y$", fontsize=axis_fontsize)
+        ax.legend(fontsize=legend_fontsize)
+        ax.grid()
+        ax.set_title(f"{method_title(exp_name)} | RMSE: {rmse:.4f}, NLL: {nll:.4f}", fontsize=title_fontsize)
+        fig.tight_layout()
+        out = os.path.join(fig_dir, f"synthetic_IV_{exp_name}_seed_{s}_final.pdf")
+        fig.savefig(out, format="pdf")
+        plt.close(fig)
+        print(f"  Saved: {out}")
+
+if fit_rows:
+    fits = pd.DataFrame(fit_rows)
+    fits.to_csv(os.path.join(fig_dir, "synthetic_IV_final_fits_per_seed.csv"), index=False)
+    summary = fits.groupby("experiment")[["rmse", "nll"]].agg(["mean", "std", "count"])
+    summary = summary.reindex([e for e in exp_names if e in summary.index])
+    summary.to_csv(os.path.join(fig_dir, "synthetic_IV_final_fits_summary.csv"))
+    print(f"\nSaved: {fig_dir}/synthetic_IV_final_fits_per_seed.csv and _summary.csv")
+    print(summary.to_string(float_format=lambda v: f"{v:.4f}"))
+else:
+    print("No models found - nothing plotted.")

@@ -12,7 +12,7 @@ whitened = True
 
 # Epochs
 common_train_cfg = TrainingConfig(
-    n_iter = 10000,
+    n_iter = 100000,
     learning_rate=1e-3,
     batch_size=64,
     valid_freq=1,
@@ -35,9 +35,9 @@ common_es_cfg = EarlyStoppingConfig(
 common_arch_cfg = ArchitectureConfig(
     input_size=1,
     output_size=1,
-    hidden_size=32,
+    hidden_size=16,
     num_layers=3,
-    activation_func='relu',
+    activation_func='tanh',
     shared = False,
 )
 
@@ -55,7 +55,7 @@ def sine_function(x, noise_std=0.01):
     return  0.4* torch.sin(2 * torch.pi * x) + torch.randn_like(x) * noise_std
 
 # Repeat for different initilisations do 10
-seed = [2025, 2026, 2027, 2028, 2029]
+seed = [2025]
 noise_list = [0.01]
 for noise in noise_list:
             for s in seed:
@@ -95,26 +95,9 @@ for noise in noise_list:
                     train_data = (x_train.unsqueeze(1), y_train.unsqueeze(1))
                     valid_data = (x_valid.unsqueeze(1), y_valid.unsqueeze(1))
 
-                # plot train data
-                # plt.figure(figsize=(8, 6))
-                # plt.scatter(x_train, y_train, s=10, alpha=0.5, color='tab:blue', label='Train Data')
-                # plt.title(f"Training Data with Noise Std: {noise}")
-                # plt.xlabel("x")
-                # plt.ylabel("y")
-                # plt.legend()
-                # plt.show()
-
                 experiments = [
-                    ("var_rw_eps_1e4", LossConfig(type="rw", eps=1e-4, clamp=True)),
-                    ("beta_1", LossConfig(type="beta", tau=1.0, tau_adjustment=True, clamp=True)),
-                    ("var_rw_eps_1e3", LossConfig(type="rw", eps=1e-3, clamp=True)),
                     ("baseline", LossConfig(type="baseline", tau = 0.0, tau_adjustment = False, clamp = True)),
-                    ("beta_0.75", LossConfig(type="beta", tau=0.75, tau_adjustment=True, clamp=True)),
-                    ("beta_0.5", LossConfig(type="beta", tau=0.5, tau_adjustment=True, clamp=True)),
-                    ("beta_0.25", LossConfig(type="beta", tau=0.25, tau_adjustment=True, clamp=True)),
-                    ("var_rw_eps_1e2", LossConfig(type="rw", eps=1e-2, clamp=True)),
-                    ("var_rw_eps_1e1", LossConfig(type="rw", eps=1e-1, clamp=True)),
-                ]
+                    ("mse", LossConfig(type="mse")),]
 
                 for exp_name, loss_cfg in experiments:
                     model_name = f"homo_{exp_name}_hid_{common_arch_cfg.hidden_size}_layer_{common_arch_cfg.num_layers}_act_{common_arch_cfg.activation_func}_noise_{noise}_init_{common_train_cfg.initialise}_{s}"

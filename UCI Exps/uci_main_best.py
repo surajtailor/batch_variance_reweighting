@@ -35,7 +35,11 @@ experiments = [
     # ("beta_1", LossConfig(type="beta", tau=1.0, tau_adjustment=True, clamp=True)),
 ]
 
-# Constants - adjust if your CSV structure differs
+# Which scores to summarise: "test" = held-out test fold (uci_main.py writes {name}_test.csv, original units)
+#                             "best" = best validation scores ({name}_best.csv, whitened scale)
+SCORES = "test"
+
+# Constants - adjust if your CSV structure differs (same columns in _best.csv and _test.csv)
 METRICS_ROW = 1        # 0-indexed row containing the values (row 2 = index 1)
 RMSE_COL = 2           # 0-indexed column for RMSE (col 2 = index 1)
 NLL_COL = 1           # 0-indexed column for NLL  (col 3 = index 2)
@@ -52,7 +56,7 @@ for i, dataset in enumerate(all_datasets):
 
     for fold, _ in enumerate(kf.split(range(N))):
         for exp_name, _ in experiments:
-            csv_path = f"trained_models/{dataset}_fold{fold}_{exp_name}_best.csv"
+            csv_path = f"trained_models/{dataset}_fold{fold}_{exp_name}_{SCORES}.csv"
 
             try:
                 with open(csv_path, newline="") as f:
@@ -84,7 +88,7 @@ for i, dataset in enumerate(all_datasets):
             "nll_std":    nll_vals.std(),
         })
 
-csv_file = ("uci_results_summary_best.csv")
+csv_file = (f"uci_results_summary_{SCORES}.csv")
 with open(csv_file, mode="w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=[
         "dataset", "experiment", "rmse_mean", "rmse_std", "nll_mean", "nll_std"

@@ -105,18 +105,24 @@ for noise in noise_list:
                 plt.show()
 
                 experiments = [
-                    ("var_rw_eps_1e4", LossConfig(type="rw", eps=1e-4, clamp=True)),
-                    ("beta_1", LossConfig(type="beta", tau=1.0, tau_adjustment=True, clamp=True)),
+                    ("var_rw_eps_1e1", LossConfig(type="rw", eps=1e-1, clamp=True)),
+                    ("var_rw_eps_5e2", LossConfig(type="rw", eps=5e-2, clamp=True)),
+                    ("var_rw_eps_1e2", LossConfig(type="rw", eps=1e-2, clamp=True)),
+                    ("var_rw_eps_5e3", LossConfig(type="rw", eps=5e-3, clamp=True)),
                     ("var_rw_eps_1e3", LossConfig(type="rw", eps=1e-3, clamp=True)),
-                    ("baseline", LossConfig(type="baseline", tau = 0.0, tau_adjustment = False, clamp = True)),
+                    ("var_rw_eps_5e4", LossConfig(type="rw", eps=5e-4, clamp=True)),
+                    ("var_rw_eps_1e4", LossConfig(type="rw", eps=1e-4, clamp=True)),
+                    ("var_rw_eps_5e5", LossConfig(type="rw", eps=5e-5, clamp=True)),
+                    ("var_rw_eps_1e5", LossConfig(type="rw", eps=1e-5, clamp=True)),
+                    ("beta_1", LossConfig(type="beta", tau=1.0, tau_adjustment=True, clamp=True)),
                     ("beta_0.75", LossConfig(type="beta", tau=0.75, tau_adjustment=True, clamp=True)),
                     ("beta_0.5", LossConfig(type="beta", tau=0.5, tau_adjustment=True, clamp=True)),
                     ("beta_0.25", LossConfig(type="beta", tau=0.25, tau_adjustment=True, clamp=True)),
-                    ("var_rw_eps_1e2", LossConfig(type="rw", eps=1e-2, clamp=True)),
-                    ("var_rw_eps_1e1", LossConfig(type="rw", eps=1e-1, clamp=True)),]
+                    ("baseline", LossConfig(type="baseline", tau = 0.0, tau_adjustment = False, clamp = True))
+                ]
 
                 for exp_name, loss_cfg in experiments:
-                    model_name = f"homo_{exp_name}_hid_{common_arch_cfg.hidden_size}_layer_{common_arch_cfg.num_layers}_act_{common_arch_cfg.activation_func}_noise_{noise}_init_{common_train_cfg.initialise}_{s}"
+                    model_name = f"synthetic_II_{exp_name}_hid_{common_arch_cfg.hidden_size}_layer_{common_arch_cfg.num_layers}_act_{common_arch_cfg.activation_func}_init_{common_train_cfg.initialise}_{s}"
                     exp_cfg = ExperimentConfig(
                         experiment_name=model_name,
                         run_name=model_name,

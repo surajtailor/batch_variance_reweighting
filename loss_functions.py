@@ -64,28 +64,6 @@ def loss_fn_var_weighting(mu, var, targets, clamp = True, cond = 1e-6, eps = 1e-
         rescale_var = (2*(var_clamped_detached**2) - 2*(min_var**2) + eps_adj_var) / (2*(max_var**2) - 2*(min_var**2) + cond)
         extra = [eps_adj]
 
-    if type == "rw_linear":
-        # Do a linear based reweighting
-        gate = (max_var - min_var) / (alpha*mean_var)
-        gate_pos = 1 #torch.clamp(gate, max = 1.0)
-        gate_neg = 0 #torch.clamp(1-gate, min =0.0)
-        rescale_mu = gate_pos * rescale_mu + gate_neg * (1 - rescale_mu)
-        rescale_var = gate_pos * rescale_var + gate_neg * (1 - rescale_var)
-        extra.append(gate)
-
-    if type == "rw_tanh":
-        gate = torch.tanh(torch.std(var_clamped_detached, dim = 0) / (alpha * torch.sqrt(mean_var + cond)))
-        gate = torch.clamp(gate, 0.0, 1.0)
-        rescale_mu = gate * rescale_mu + (1 - gate) * (1 - rescale_mu)
-        rescale_var = gate * rescale_var + (1 - gate) * (1 - rescale_var)
-        extra.append(gate)
-
-    if type == "rw_alpha_decay":
-        gate = alpha
-        rescale_mu = gate * rescale_mu + (1 - gate) * (1 - rescale_mu)
-        rescale_var = gate * rescale_var + (1 - gate) * (1 - rescale_var)
-        extra.append(gate)
-
     log_likelihood_mu_reweighting = (rescale_mu.squeeze())*log_likelihood
     log_likelihood_var_reweighting = (rescale_var.squeeze())*log_likelihood
 

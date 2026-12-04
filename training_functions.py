@@ -1,5 +1,5 @@
 from torch.optim.lr_scheduler import ExponentialLR, LinearLR, StepLR
-from loss_functions import loss_fn, loss_fn_var_weighting
+from loss_functions import loss_fn, loss_fn_var_weighting, loss_mse
 import torch.optim as optim
 from torch.utils.data import DataLoader
 import mlflow
@@ -281,16 +281,15 @@ def trainer(
             for xb, yb, _ in train_loader:
                 xb, yb = xb.to(tr_cfg.device), yb.to(tr_cfg.device)
                 mu, var = model(xb)
-                if l_cfg.type in ["rw_alpha_decay"]:
-                    loss_mu, loss_var,  min_var, max_var, mean_var, extra = loss_fn_var_weighting(mu, var, yb, clamp=l_cfg.clamp, eps=l_cfg.eps, alpha=l_cfg.alpha, type=l_cfg.type, tau_adjustment = l_cfg.tau_adjustment, tau = l_cfg.tau, z_adjustment=l_cfg.z_adjustment)
-                    loss = loss_mu + loss_var
-                elif l_cfg.type in ["rw", "rw_linear", "rw_tanh"]:
+                if l_cfg.type in ["rw"]:
                     loss_mu, loss_var,  min_var, max_var, mean_var, extra = loss_fn_var_weighting(mu, var, yb, clamp=l_cfg.clamp, eps=l_cfg.eps, alpha=l_cfg.alpha, type=l_cfg.type, tau_adjustment = l_cfg.tau_adjustment, tau = l_cfg.tau, z_adjustment=l_cfg.z_adjustment)
                     loss = loss_mu + loss_var
                 elif l_cfg.type == "baseline":
                     loss = loss_fn(mu, var, yb, tau=0.0, tau_adjustment=False, clamp=l_cfg.clamp)
                 elif l_cfg.type == "beta":
                     loss = loss_fn(mu, var, yb, tau=l_cfg.tau, tau_adjustment=l_cfg.tau_adjustment, clamp=l_cfg.clamp)
+                elif l_cfg.type == "mse":
+                    loss = loss_mse(mu, yb)
                 else:
                     raise ValueError(f"Unknown training type: {l_cfg.type}")
                 optimizer.zero_grad()
@@ -358,7 +357,7 @@ def trainer(
                     l_cfg.eps  = hyp_scheduler.step(valid_nll if valid_nll is not None else float("inf"))
 
             if es_cfg.save_period == True and epoch % es_cfg.save_freq == 0:
-                torch.save(model, f"{exp_cfg.model_save_name}_epoch{epoch}")
+                torch.save(model, fr"\trained_models\{exp_cfg.model_save_name}_epoch{epoch}")
 
             lr = optimizer.param_groups[0]["lr"]
 
