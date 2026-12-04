@@ -1,6 +1,6 @@
 import torch
 from training_functions import trainer, TrainingConfig,EarlyStoppingConfig, ExperimentConfig, LossConfig, HyperConfig
-from figures import MVENetwork, ArchitectureConfig
+from models import MVENetwork, ArchitectureConfig
 import matplotlib.pyplot as plt
 
 # GPU SETUP (IMPORTANT)

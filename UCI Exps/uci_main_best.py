@@ -52,7 +52,7 @@ for i, dataset in enumerate(all_datasets):
 
     for fold, _ in enumerate(kf.split(range(N))):
         for exp_name, _ in experiments:
-            csv_path = f"results/{dataset}_fold{fold}_{exp_name}_best.csv"
+            csv_path = f"trained_models/{dataset}_fold{fold}_{exp_name}_best.csv"
 
             try:
                 with open(csv_path, newline="") as f:
