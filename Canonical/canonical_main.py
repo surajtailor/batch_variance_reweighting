@@ -100,7 +100,7 @@ for noise in noise_list:
                     ("mse", LossConfig(type="mse")),]
 
                 for exp_name, loss_cfg in experiments:
-                    model_name = f"homo_{exp_name}_hid_{common_arch_cfg.hidden_size}_layer_{common_arch_cfg.num_layers}_act_{common_arch_cfg.activation_func}_noise_{noise}_init_{common_train_cfg.initialise}_{s}"
+                    model_name = f"canonical_{exp_name}_hid_{common_arch_cfg.hidden_size}_layer_{common_arch_cfg.num_layers}_act_{common_arch_cfg.activation_func}_init_{common_train_cfg.initialise}_{s}"
                     exp_cfg = ExperimentConfig(
                         experiment_name=model_name,
                         run_name=model_name,

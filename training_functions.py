@@ -45,6 +45,11 @@ class LossConfig:
     tau_adjustment: bool = False
     clamp: bool = False
     z_adjustment: bool = False
+    # Ablation options for the re-weighting types ("rw", "rw_mu", "rw_var"); defaults = published method
+    rescale: str = "minmax"   # "minmax" (published) | "raw" | "max"
+    stats: str = "batch"      # "batch" (published) | "global"
+
+RW_TYPES = ["rw", "rw_mu", "rw_var"]   # "rw" = full method, "rw_mu" = r_mu only, "rw_var" = r_var only
 
 @dataclass
 class EarlyStoppingConfig:
@@ -195,6 +200,19 @@ def scheduler_case(scheduler_type, optimizer, initial_lr, num_epochs, final_lr =
         return StepLR(optimizer, step_size, gamma=gamma_value)
     return None
 
+@torch.no_grad()
+def training_set_variance_range(model, inputs, device, batch_size=4096):
+    """Min and max predicted variance over the whole training set, per output (for stats="global")."""
+    model.eval()
+    mins, maxs = [], []
+    for i in range(0, len(inputs), batch_size):
+        _, var = model(inputs[i:i + batch_size].to(device))
+        var = torch.clamp(var, min=1e-8, max=1000.0)
+        mins.append(var.min(dim=0).values)
+        maxs.append(var.max(dim=0).values)
+    model.train()
+    return torch.stack(mins).min(dim=0).values, torch.stack(maxs).max(dim=0).values
+
 def trainer(
     model,
     train_data,
@@ -278,12 +296,24 @@ def trainer(
             train_loss_sum = 0.0
             total_batches = 0
 
+            # Global statistics: min / max variance over the whole training set, once per epoch
+            global_minmax = None
+            if l_cfg.type in RW_TYPES and l_cfg.stats == "global":
+                global_minmax = training_set_variance_range(model, train_inputs, tr_cfg.device)
+
             for xb, yb, _ in train_loader:
                 xb, yb = xb.to(tr_cfg.device), yb.to(tr_cfg.device)
                 mu, var = model(xb)
-                if l_cfg.type in ["rw"]:
-                    loss_mu, loss_var,  min_var, max_var, mean_var, extra = loss_fn_var_weighting(mu, var, yb, clamp=l_cfg.clamp, eps=l_cfg.eps, alpha=l_cfg.alpha, type=l_cfg.type, tau_adjustment = l_cfg.tau_adjustment, tau = l_cfg.tau, z_adjustment=l_cfg.z_adjustment)
-                    loss = loss_mu + loss_var
+                if l_cfg.type in RW_TYPES:
+                    loss_mu, loss_var, min_var, max_var, mean_var, extra = loss_fn_var_weighting(
+                        mu, var, yb, rescale=l_cfg.rescale, stats=l_cfg.stats, clamp=l_cfg.clamp, eps=l_cfg.eps,
+                        global_minmax=global_minmax)
+                    if l_cfg.type == "rw":          # full method: both weights
+                        loss = loss_mu + loss_var
+                    elif l_cfg.type == "rw_mu":     # r_mu only
+                        loss = loss_mu
+                    else:                           # "rw_var": r_var only
+                        loss = loss_var
                 elif l_cfg.type == "baseline":
                     loss = loss_fn(mu, var, yb, tau=0.0, tau_adjustment=False, clamp=l_cfg.clamp)
                 elif l_cfg.type == "beta":
@@ -353,11 +383,11 @@ def trainer(
                 scheduler.step()
 
             if hyp_scheduler:
-                if l_cfg.type in ["rw"]:
+                if l_cfg.type in RW_TYPES:
                     l_cfg.eps  = hyp_scheduler.step(valid_nll if valid_nll is not None else float("inf"))
 
             if es_cfg.save_period == True and epoch % es_cfg.save_freq == 0:
-                torch.save(model, fr"\trained_models\{exp_cfg.model_save_name}_epoch{epoch}")
+                torch.save(model, f"{exp_cfg.model_save_name}_epoch{epoch}")
 
             lr = optimizer.param_groups[0]["lr"]
 
@@ -371,7 +401,7 @@ def trainer(
                 "valid_rmse": valid_rmse,
                 "valid_mse": valid_mse,
                 "lr": lr,
-                "epsilon": l_cfg.eps if l_cfg.type in ["rw"] else None,
+                "epsilon": l_cfg.eps if l_cfg.type in RW_TYPES else None,
                 # "mean_var": mean_var.item() if l_cfg.type in ["rw"] else None,
                 # "min_var": min_var.item() if l_cfg.type in ["rw"] else None,
                 # "max_var": max_var.item() if l_cfg.type in ["rw"] else None,

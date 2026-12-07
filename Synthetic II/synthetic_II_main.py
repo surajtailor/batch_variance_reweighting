@@ -118,7 +118,13 @@ for noise in noise_list:
                     ("beta_0.75", LossConfig(type="beta", tau=0.75, tau_adjustment=True, clamp=True)),
                     ("beta_0.5", LossConfig(type="beta", tau=0.5, tau_adjustment=True, clamp=True)),
                     ("beta_0.25", LossConfig(type="beta", tau=0.25, tau_adjustment=True, clamp=True)),
-                    ("baseline", LossConfig(type="baseline", tau = 0.0, tau_adjustment = False, clamp = True))
+                    ("baseline", LossConfig(type="baseline", tau = 0.0, tau_adjustment = False, clamp = True)),
+                    # Ablation (the full method is var_rw_eps_1e2); added last so earlier runs are unchanged
+                    ("abl_mu_only",      LossConfig(type="rw_mu",  eps=1e-2, clamp=True)),
+                    ("abl_var_only",     LossConfig(type="rw_var", eps=1e-2, clamp=True)),
+                    ("abl_global_stats", LossConfig(type="rw",     eps=1e-2, clamp=True, stats="global")),
+                    ("abl_raw_var",      LossConfig(type="rw",     eps=1e-2, clamp=True, rescale="raw")),
+                    ("abl_max_norm",     LossConfig(type="rw",     eps=1e-2, clamp=True, rescale="max")),
                 ]
 
                 for exp_name, loss_cfg in experiments:

@@ -101,6 +101,12 @@ experiments = [
     ("var_rw_eps_1e1", LossConfig(type="rw", eps=1e-1, clamp=True)),
     ("var_rw_eps_1e3", LossConfig(type="rw", eps=1e-3, clamp=True)),
     ("var_rw_eps_1e4", LossConfig(type="rw", eps=1e-4, clamp=True)),
+    # Ablation (the full method is var_rw_eps_1e2); added last so earlier runs are unchanged
+    ("abl_mu_only",      LossConfig(type="rw_mu",  eps=1e-2, clamp=True)),
+    ("abl_var_only",     LossConfig(type="rw_var", eps=1e-2, clamp=True)),
+    ("abl_global_stats", LossConfig(type="rw",     eps=1e-2, clamp=True, stats="global")),
+    ("abl_raw_var",      LossConfig(type="rw",     eps=1e-2, clamp=True, rescale="raw")),
+    ("abl_max_norm",     LossConfig(type="rw",     eps=1e-2, clamp=True, rescale="max")),
 ]
 
 
