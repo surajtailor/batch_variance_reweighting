@@ -36,7 +36,7 @@ common_arch_cfg = ArchitectureConfig(
     input_size=1,
     output_size=1,
     hidden_size=64,
-    num_layers=2,
+    num_layers=3,
     activation_func='relu',
     shared = False,
 )

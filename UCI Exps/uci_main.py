@@ -85,10 +85,11 @@ hyp_cfg = HyperConfig(
 # Settings that differed between the three old scripts
 GROUPS = {
     "small": dict(datasets=["bostonHousing", "energy", "yacht"],                          # uci_main_small.py
-                  batch_size=32,  num_layers=1, patience=200),
+                  batch_size=64,  num_layers=1, patience=200),
     "all":   dict(datasets=["carbon", "concrete", "kin8nm", "naval", "power-plant",
                             "wine-quality-red", "wine-white"],                            # uci_main_all.py
-                  batch_size=256, num_layers=1, patience=200),
+                  batch_size=256, num_layers=1, patience=200,
+                  patience_overrides={"kin8nm": 600}),
     "large": dict(datasets=["protein-tertiary-structure", "superconductivity"],           # uci_main_large.py
                   batch_size=512, num_layers=2, patience=500),
 }
@@ -243,9 +244,11 @@ if __name__ == "__main__":
         g = GROUPS[group]
         train_cfg = dataclasses.replace(common_train_cfg, batch_size=g["batch_size"],
                                         n_iter=args.epochs or common_train_cfg.n_iter)
-        es_cfg = dataclasses.replace(common_es_cfg, patience=g["patience"])
         arch_cfg = dataclasses.replace(common_arch_cfg, num_layers=g["num_layers"])
         for dataset in g["datasets"]:
             if args.datasets and dataset not in args.datasets:
                 continue
+            # Patience as in the paper's Table 5 (600 epochs for Kin8nm)
+            patience = g.get("patience_overrides", {}).get(dataset, g["patience"])
+            es_cfg = dataclasses.replace(common_es_cfg, patience=patience)
             run_dataset(dataset, train_cfg, es_cfg, arch_cfg)
